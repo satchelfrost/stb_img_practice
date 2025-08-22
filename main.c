@@ -2,6 +2,8 @@
 #include "stb_image_write.h"
 
 #include <math.h>
+#include <stdbool.h>
+#include <stdint.h>
 
 typedef struct {
     unsigned char r;
@@ -41,6 +43,12 @@ Color color_from_HSV(float hue, float saturation, float value)
     return color;
 }
 
+#define EPSILON 0.0001
+bool almost_equal(float a, float b)
+{
+    return fabsf(a - b) < EPSILON;
+}
+
 int main(int argc, char **argv)
 {
     if (argc < 3) {
@@ -49,7 +57,7 @@ int main(int argc, char **argv)
     }
 
     const char *file_name = argv[2];
-    int width  = 500;
+    int width  = 300;
     int height = 400;
     int comp   = 4; // RGBA
     int stride = 0;
@@ -80,9 +88,29 @@ int main(int argc, char **argv)
     case 2: {
         for (int i = 0; i < height; i++) {
             for (int j = 0; j < width; j++) {
-                float nx = (float)j/width;
-                float ny = (float)i/height;
-                Color color = color_from_HSV(((nx + ny) * 0.5) * 360.0, 1.0, 1.0);
+                float norm = (float)i/height;
+                float lognorm = logf(norm);
+                float max_log = logf(1.0/height);
+                float color_val = lognorm/max_log;
+                Color color = color_from_HSV(norm * 285.0, 1.0, 1.0);
+                if ((i == 0  ||
+                     i == 1  ||
+                     i == 2  ||
+                     i == 80 ||
+                     i == 81 ||
+                     i == 82 ||
+                     i == 160 ||
+                     i == 161 ||
+                     i == 162 ||
+                     i == 240 ||
+                     i == 241 ||
+                     i == 242 ||
+                     i == 320 ||
+                     i == 321 ||
+                     i == 322 ||
+                     i == height - 3 ||
+                     i == height - 2 ||
+                     i == height - 1) && j < 10) color = (Color){0,0,0,0};
                 unsigned char r = color.r;
                 unsigned char g = color.g;
                 unsigned char b = color.b;
